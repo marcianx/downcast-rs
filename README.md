@@ -29,16 +29,16 @@ This crate is `no_std` compatible. To use it without `std`:
 downcast-rs = { version = "2.0.1", default-features = false }
 ```
 
+Since 2.0.0, the minimum supported Rust version is 1.56.
+
 To make a trait downcastable, make it extend either `Downcast` or `DowncastSync`
 and invoke `impl_downcast!` on it as in the examples below. The `DowncastSync`
 trait and `Arc` downcasts require the `sync` feature, which is enabled by default.
 If you disable the default features but still need those APIs, enable `sync`
 explicitly.
 
-Since 2.0.0, the minimum supported Rust version is 1.56.
-
 ```rust
-use downcast_rs::{impl_downcast, Downcast, DowncastSync};
+use downcast_rs::{Downcast, DowncastSync, impl_downcast};
 
 trait Trait: Downcast {}
 impl_downcast!(Trait);
@@ -73,7 +73,8 @@ impl_downcast!(concrete TraitConcrete2<u32> assoc H=f64);
 ## Example without generics
 
 ```rust
-use downcast_rs::{impl_downcast, DowncastSync};
+
+use downcast_rs::{DowncastSync, impl_downcast};
 use std::{rc::Rc, sync::Arc};
 
 // To create a trait with downcasting methods, extend `Downcast` or `DowncastSync`

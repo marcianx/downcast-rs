@@ -1,4 +1,4 @@
-#![deny(unsafe_code,rustdoc::bare_urls)]
+#![deny(unsafe_code, rustdoc::bare_urls)]
 #![cfg_attr(not(feature = "std"), no_std)]
 //! [![Build status](https://img.shields.io/github/actions/workflow/status/marcianx/downcast-rs/main.yml?branch=master)](https://github.com/marcianx/downcast-rs/actions)
 //! [![Latest version](https://img.shields.io/crates/v/downcast-rs.svg)](https://crates.io/crates/downcast-rs)
@@ -29,15 +29,20 @@
 //! downcast-rs = { version = "2.0.1", default-features = false }
 //! ```
 //!
-//! To make a trait downcastable, make it extend either `Downcast` or `DowncastSync`
-//! and invoke `impl_downcast!` on it as in the examples below.
-//!
 //! Since 2.0.0, the minimum supported Rust version is 1.56.
 //!
+//! To make a trait downcastable, make it extend either `Downcast` or `DowncastSync`
+//! and invoke `impl_downcast!` on it as in the examples below. The `DowncastSync`
+//! trait and `Arc` downcasts require the `sync` feature, which is enabled by default.
+//! If you disable the default features but still need those APIs, enable `sync`
+//! explicitly.
+//!
 //! ```
+//! # #[cfg(not(feature = "sync"))]
 //! # use downcast_rs::{Downcast, impl_downcast};
 //! # #[cfg(feature = "sync")]
-//! # use downcast_rs::DowncastSync;
+//! use downcast_rs::{Downcast, DowncastSync, impl_downcast};
+//!
 //! trait Trait: Downcast {}
 //! impl_downcast!(Trait);
 //!
@@ -74,14 +79,15 @@
 //! # Example without generics
 //!
 //! ```
-//! # use std::rc::Rc;
-//! # #[cfg(feature = "sync")]
-//! # use std::sync::Arc;
-//! # use downcast_rs::impl_downcast;
 //! # #[cfg(not(feature = "sync"))]
-//! # use downcast_rs::Downcast;
+//! # use downcast_rs::{Downcast, impl_downcast};
+//! # #[cfg(not(feature = "sync"))]
+//! # use std::rc::Rc;
+//!
 //! # #[cfg(feature = "sync")]
-//! use downcast_rs::DowncastSync;
+//! use downcast_rs::{DowncastSync, impl_downcast};
+//! # #[cfg(feature = "sync")]
+//! use std::{rc::Rc, sync::Arc};
 //!
 //! // To create a trait with downcasting methods, extend `Downcast` or `DowncastSync`
 //! // and run `impl_downcast!()` on the trait.
@@ -127,9 +133,9 @@
 //!     assert_eq!(42, rc.downcast_rc::<Foo>().map_err(|_| "Shouldn't happen.").unwrap().0);
 //!
 //!     // Since this trait is `Sync`, it also supports `Arc` downcasts.
-//!     # #[cfg(feature = "sync")]
+//! #   #[cfg(feature = "sync")]
 //!     let mut arc: Arc<dyn Base> = Arc::new(Foo(42));
-//!     # #[cfg(feature = "sync")]
+//! #   #[cfg(feature = "sync")]
 //!     assert_eq!(42, arc.downcast_arc::<Foo>().map_err(|_| "Shouldn't happen.").unwrap().0);
 //! }
 //! ```
