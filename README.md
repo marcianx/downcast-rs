@@ -19,14 +19,14 @@ Add the following to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-downcast-rs = "2.0.1"
+downcast-rs = "2.0.3"
 ```
 
 This crate is `no_std` compatible. To use it without `std`:
 
 ```toml
 [dependencies]
-downcast-rs = { version = "2.0.1", default-features = false }
+downcast-rs = { version = "2.0.3", default-features = false }
 ```
 
 Since 2.0.0, the minimum supported Rust version is 1.56.
